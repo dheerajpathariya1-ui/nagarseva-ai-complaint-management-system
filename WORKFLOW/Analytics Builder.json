@@ -1,0 +1,274 @@
+{
+  "name": "Analytics Builder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        -64
+      ],
+      "id": "8131fa7d-4391-4c2c-a2fb-a577fec67e90",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "VALUE-ID",
+          "mode": "list",
+          "cachedResultName": "n8n sheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/GOOGLE-SHEET-ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -560,
+        -64
+      ],
+      "id": "YOUR-VALUE-ID",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE-SHEET-API",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json);\n\n// counters\nlet total = rows.length;\n\nlet road = 0;\nlet water = 0;\nlet electricity = 0;\nlet sanitation = 0;\nlet it = 0;\n\nlet newCount = 0;\nlet resolved = 0;\nlet pending = 0;\nlet highPriority = 0;\n\nfor (const r of rows) {\n\n  // normalize safely\n  const category = String(r.Category || \"\").toLowerCase().trim();\n  const status = String(r.Status || \"\").toLowerCase().trim();\n  const priority = String(r.Priority || \"\").toLowerCase().trim();\n\n  // ======================\n  // CATEGORY COUNTING\n  // ======================\n\n  if (category.includes(\"road\")) road++;\n\n  else if (category.includes(\"water\")) water++;\n\n  else if (category.includes(\"electric\")) electricity++;\n\n  else if (category.includes(\"sanit\")) sanitation++; // sanitation / sanitary fix\n\n  else if (category.includes(\"it\")) it++;\n\n  // ======================\n  // STATUS COUNTING\n  // ======================\n\n  if (status === \"new\") newCount++;\n  else if (status === \"resolved\") resolved++;\n  else if (status === \"pending\") pending++;\n\n  // ======================\n  // PRIORITY COUNTING\n  // ======================\n\n  if (priority === \"high\") highPriority++;\n}\n\n// final output\nreturn [\n  {\n    json: {\n      total,\n      road,\n      water,\n      electricity,\n      sanitation,\n      it,\n      new: newCount,\n      resolved,\n      pending,\n      highPriority\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -64
+      ],
+      "id": "0d8fbcde-10fc-4abc-8839-6063323f202b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "VALUE-ID",
+          "mode": "list",
+          "cachedResultName": "dashboard",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/GOOGLE-SHEET-ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": 2,
+            "total": "={{$json.total}}",
+            "road": "={{$json.road}}",
+            "water": "={{$json.water}}",
+            "electricity": "={{$json.electricity}}",
+            "sanitation": "={{$json.sanitation}}",
+            "it": "={{$json.it}}",
+            "new": "={{$json.new}}",
+            "resolved": "={{$json.resolved}}",
+            "pending": "={{$json.pending}}",
+            "highpriority": "={{$json.highPriority}}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "road",
+              "displayName": "road",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "water",
+              "displayName": "water",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "electricity",
+              "displayName": "electricity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sanitation",
+              "displayName": "sanitation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "it",
+              "displayName": "it",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "new",
+              "displayName": "new",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pending",
+              "displayName": "pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "highpriority",
+              "displayName": "highpriority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        -64
+      ],
+      "id": "YOUR-ID",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE-SHEET-ID",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "96a427d5-0912-4d25-aa5d-b4f55cc65aa6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22852c451e0028ab89d80aa9c47c0e6d4ca983dd6577f72f488f1512cca3dad1"
+  },
+  "id": "i6xRRZ7ClXrLKixf",
+  "tags": []
+}

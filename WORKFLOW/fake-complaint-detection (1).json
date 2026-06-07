@@ -1,0 +1,596 @@
+{
+  "name": "fake-complaint-detection",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fake-complaint-detection",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        -336
+      ],
+      "id": "72ab6546-310c-47cc-aeb0-7c004a3a6855",
+      "name": "Webhook",
+      "webhookId": "36a6ab44-df20-44d3-a7c4-f8ae2b48257f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "80d9f8f1-65aa-4f9a-bd9b-ed4798e2ca2d",
+              "name": "Name",
+              "value": "={{$json.body.Name}}",
+              "type": "string"
+            },
+            {
+              "id": "38745405-ecc4-453b-986b-bd96ffd0d303",
+              "name": "Issue",
+              "value": "={{$json.body.Issue}}",
+              "type": "string"
+            },
+            {
+              "id": "1a70b875-0920-4f55-9c41-f4061923be03",
+              "name": "Location",
+              "value": "={{$json.body.Location}}",
+              "type": "string"
+            },
+            {
+              "id": "98cc5bf9-b11e-4861-a23d-e1b747057952",
+              "name": "Email",
+              "value": "={{$json.body.Email}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -592,
+        -336
+      ],
+      "id": "f4c67896-cba2-4103-a03f-1853fa393172",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const issue = ($json.Issue || \"\").trim().toLowerCase();\n\nlet fake = false;\nlet reason = \"Valid complaint\";\n\nconst spamWords = [\n  \"test\",\n  \"testing\",\n  \"asdf\",\n  \"qwerty\",\n  \"hello\",\n  \"hi\"\n];\n\n// Empty complaint\nif (!issue) {\n  fake = true;\n  reason = \"Empty complaint\";\n}\n\n// Only numbers or symbols\nelse if (!/[a-z]/i.test(issue)) {\n  fake = true;\n  reason = \"No meaningful text\";\n}\n\n// Spam keyword detection\nelse {\n  for (const word of spamWords) {\n    if (issue.includes(word)) {\n      fake = true;\n      reason = `Spam keyword detected: ${word}`;\n      break;\n    }\n  }\n}\n\nreturn {\n  json: {\n    ...$json,\n    fake,\n    reason\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        -336
+      ],
+      "id": "2d8b3a11-8482-4089-94ed-f4011f4dcec9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "606bedd8-ad92-48e1-b900-5407aa0149f3",
+              "leftValue": "={{$json.fake}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        -272
+      ],
+      "id": "b2fee191-2a5b-4771-beb4-2a03d182ae26",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e0fa51d0-59fd-4beb-8de3-2119ed8176d8",
+              "name": "status",
+              "value": "VALID",
+              "type": "string"
+            },
+            {
+              "id": "872caf5d-0e03-4ac0-8b36-11f7e1c5215a",
+              "name": "name",
+              "value": "={{$json.Name}}",
+              "type": "string"
+            },
+            {
+              "id": "632b7737-487e-421a-a4b0-ac622b952b08",
+              "name": "issue",
+              "value": "={{$json.Issue}}",
+              "type": "string"
+            },
+            {
+              "id": "fb5a43b7-d7af-4a60-aa71-db6d0f2bce11",
+              "name": "location",
+              "value": "={{$json.Location}}",
+              "type": "string"
+            },
+            {
+              "id": "67affd5e-c558-450c-9163-08fe92150f67",
+              "name": "reason",
+              "value": "={{$json.reason}}",
+              "type": "string"
+            },
+            {
+              "id": "9f32ae1b-b6d6-4844-95d1-8f8eba1597f4",
+              "name": "Email",
+              "value": "={{$json.Email}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        -16
+      ],
+      "id": "4523de1d-e276-42c5-845b-5f5075bc47aa",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "198378a5-0d70-452e-8b45-b656d510afa9",
+              "name": "status",
+              "value": "INVALID",
+              "type": "string"
+            },
+            {
+              "id": "2bd319f8-0017-4599-908a-1c5601b8cd90",
+              "name": "name",
+              "value": "={{$json.Name}}",
+              "type": "string"
+            },
+            {
+              "id": "bdac5a7d-072d-47d9-99d9-6fd02d7117ef",
+              "name": "issue",
+              "value": "={{$json.Issue}}",
+              "type": "string"
+            },
+            {
+              "id": "4dfd0925-d985-4491-b4e4-f6288d823e80",
+              "name": "location",
+              "value": "={{$json.Location}}",
+              "type": "string"
+            },
+            {
+              "id": "60348f5a-0185-4d58-a06b-10e91d069574",
+              "name": "reason",
+              "value": "Spam keyword detected test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        -288
+      ],
+      "id": "993748ab-45e5-4efa-bac1-c1f5dd7a59bd",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR-GOOGLE-SHEET-ID",
+          "mode": "list",
+          "cachedResultName": "n8n sheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR-GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR-GOOGLE-SHEET-ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -528,
+        -16
+      ],
+      "id": "YOUR-GOOGLE-SHEET-ID",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE-SHEET-ID",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const newIssue = ($node[\"Edit Fields\"].json.Issue || \"\").toLowerCase().trim();\nconst newLocation = ($node[\"Edit Fields\"].json.Location || \"\").toLowerCase().trim();\n\nlet duplicate = false;\nlet matchedRow = null;\n\n// Google Sheet se aaye sab rows\nconst rows = $input.all();\n\nfor (const item of rows) {\n  const oldIssue = (item.json.Issue || \"\").toLowerCase().trim();\n  const oldLocation = (item.json.Location || \"\").toLowerCase().trim();\n\n  if (oldIssue === newIssue && oldLocation === newLocation) {\n    duplicate = true;\n    matchedRow = item.json;\n    break;\n  }\n}\n\nreturn {\n  json: {\n    ...$node[\"Edit Fields\"].json,\n    duplicate,\n    matchedRow\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "e35e32c7-a0f9-488d-af0f-1332a9bffe4a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR-GOOGLE-SHEET-ID",
+          "mode": "list",
+          "cachedResultName": "n8n sheet 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR-GOOGLE-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR-GOOGLE-SHEET-ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{$json.Name}}",
+            "Issue": "={{$json.Issue}}",
+            "Location": "={{$json.Location}}",
+            "Email": "={{$json.Email}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "TrackingId",
+              "displayName": "TrackingId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "UserTrackingId",
+              "displayName": "UserTrackingId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue",
+              "displayName": "Issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duplicate",
+              "displayName": "Duplicate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        -16
+      ],
+      "id": "YOUR-GOOGLE-SHEET-ID",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE-SHEET-ID",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "099ebc01-7c65-4387-97b5-9203b9f1d40c",
+              "name": "Name ",
+              "value": "={{$json.Name}}",
+              "type": "string"
+            },
+            {
+              "id": "43f19dab-8518-4bf3-99b2-93181a6b373a",
+              "name": "Location",
+              "value": "={{$json.Location}}",
+              "type": "string"
+            },
+            {
+              "id": "584f7ca5-565f-4ecd-bedb-c4705669b7e0",
+              "name": "Issue",
+              "value": "={{$json.Issue}}",
+              "type": "string"
+            },
+            {
+              "id": "8d3bdff7-86c8-4289-95d6-2783c3594bb9",
+              "name": "Status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "42017d14-9acf-4c6c-9784-f5b350c8321b",
+              "name": "message",
+              "value": "complaint registered successfully",
+              "type": "string"
+            },
+            {
+              "id": "50489000-dbb1-4f54-b8e0-e7be2f72c189",
+              "name": "Email",
+              "value": "={{$json.Email}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "60ced008-09d1-44e0-9b91-e383a4af4808",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json.Email}}",
+        "subject": "=NAGAR SEVA GOVERNMENT PLATFORM",
+        "emailType": "text",
+        "message": "=Hello {{$json.Name}},\n\nYour complaint has been registered successfully.\n\nName: {{$json.Name}}\nLocation: {{$json.Location}}\nIssue: {{$json.Issue}}\n\nStatus: {{$json.Status}}\nMessage: {{$json.message}}\n\nThank you.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -16
+      ],
+      "id": "YOUR-ID",
+      "name": "Send a message",
+      "webhookId": "YOUR-WEBHOOK-ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR-GMAIL-ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "244fa7cb-7074-448c-aace-3dd154912353",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22852c451e0028ab89d80aa9c47c0e6d4ca983dd6577f72f488f1512cca3dad1"
+  }}
